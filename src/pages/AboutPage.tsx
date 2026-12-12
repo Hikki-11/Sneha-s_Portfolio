@@ -53,7 +53,7 @@ export function AboutPage() {
   return (
     <section
       id="about"
-      className="scroll-mt-16 bg-[#F7F8FA] border-b border-zinc-300/70 py-14 sm:py-20"
+      className="scroll-mt-16 portfolio-gray-canvas border-b border-zinc-300/70 py-14 sm:py-20"
     >
       <div className="max-w-[1280px] mx-auto px-6 sm:px-10 lg:px-14 space-y-16 sm:space-y-20">
         {/* 1. Centered About Me Header */}

@@ -82,7 +82,14 @@ export function DotMatrixName({
   const dotRadius = 4.6;
   const letterGap = 18;
 
-  const dots: { cx: number; cy: number; key: string; colIndex: number; rowIndex: number }[] = [];
+  const dots: {
+    cx: number;
+    cy: number;
+    key: string;
+    letterIndex: number;
+    colIndex: number;
+    rowIndex: number;
+  }[] = [];
   let cursorX = 8;
 
   letters.forEach((char, charIdx) => {
@@ -95,6 +102,7 @@ export function DotMatrixName({
             cx: cursorX + cIdx * dotPitch,
             cy: 8 + rIdx * dotPitch,
             key: `${charIdx}-${rIdx}-${cIdx}`,
+            letterIndex: charIdx,
             colIndex: charIdx * 6 + cIdx,
             rowIndex: rIdx,
           });
@@ -121,16 +129,20 @@ export function DotMatrixName({
             cy={dot.cy}
             r={dotRadius}
             fill="#FAFAFA"
-            initial={{ opacity: 0, scale: 0.4 }}
+            style={{
+              transformBox: 'fill-box',
+              transformOrigin: 'center',
+            }}
+            initial={{ opacity: 0, scale: 0.68 }}
             animate={
               exiting
                 ? {
                     opacity: 0,
-                    scale: 0.3,
-                    y: -14,
+                    scale: 0.65,
+                    y: -12,
                     transition: {
-                      duration: 0.45,
-                      delay: (dot.colIndex % 14) * 0.014,
+                      duration: 0.38,
+                      delay: (dot.colIndex % 12) * 0.012,
                       ease: [0.16, 1, 0.3, 1],
                     },
                   }
@@ -139,8 +151,12 @@ export function DotMatrixName({
                     scale: 1,
                     y: 0,
                     transition: {
-                      duration: 0.5,
-                      delay: 0.06 + dot.colIndex * 0.012 + dot.rowIndex * 0.015,
+                      duration: 0.52,
+                      delay:
+                        0.08 +
+                        dot.letterIndex * 0.095 +
+                        (dot.colIndex % 6) * 0.014 +
+                        dot.rowIndex * 0.012,
                       ease: [0.16, 1, 0.3, 1],
                     },
                   }

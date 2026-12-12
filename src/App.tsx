@@ -7,7 +7,7 @@ import {
   useLocation,
   useNavigate,
 } from 'react-router-dom';
-import { AnimatePresence } from 'motion/react';
+import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { PortfolioCustomizationProvider } from './context/PortfolioMediaContext';
 import { SectionId } from './data/portfolioData';
 import { CinematicIntro } from './components/CinematicIntro';
@@ -18,7 +18,13 @@ import { PortfolioScrollPage } from './pages/PortfolioScrollPage';
 import { ProjectDetailPage } from './pages/ProjectDetailPage';
 import { ResumePage } from './pages/ResumePage';
 
-function PortfolioShell({ onReplayIntro }: { onReplayIntro: () => void }) {
+function PortfolioShell({
+  onReplayIntro,
+  introComplete,
+}: {
+  onReplayIntro: () => void;
+  introComplete: boolean;
+}) {
   const [activeSection, setActiveSection] = useState<SectionId>('home');
   const location = useLocation();
   const navigate = useNavigate();
@@ -65,7 +71,16 @@ function PortfolioShell({ onReplayIntro }: { onReplayIntro: () => void }) {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F1F2F5] text-[#0A0A0A]">
+    <motion.div
+      initial={false}
+      animate={
+        introComplete
+          ? { opacity: 1, y: 0 }
+          : { opacity: 0.94, y: 12 }
+      }
+      transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+      className="min-h-screen flex flex-col bg-[#F1F2F5] text-[#0A0A0A]"
+    >
       <NavigationBar
         activeSection={activeSection}
         onNavigateSection={handleNavigateSection}
@@ -150,7 +165,7 @@ function PortfolioShell({ onReplayIntro }: { onReplayIntro: () => void }) {
         onReplayIntro={onReplayIntro}
         onNavigateSection={handleNavigateSection}
       />
-    </div>
+    </motion.div>
   );
 }
 
@@ -169,19 +184,24 @@ export default function App() {
   };
 
   return (
-    <PortfolioCustomizationProvider>
-      <BrowserRouter>
-        <CustomCursor />
-        <AnimatePresence>
-          {showIntro && (
-            <CinematicIntro
-              key="cinematic-intro"
-              onComplete={handleIntroComplete}
-            />
-          )}
-        </AnimatePresence>
-        <PortfolioShell onReplayIntro={handleReplayIntro} />
-      </BrowserRouter>
-    </PortfolioCustomizationProvider>
+    <MotionConfig reducedMotion="user">
+      <PortfolioCustomizationProvider>
+        <BrowserRouter>
+          <CustomCursor />
+          <AnimatePresence>
+            {showIntro && (
+              <CinematicIntro
+                key="cinematic-intro"
+                onComplete={handleIntroComplete}
+              />
+            )}
+          </AnimatePresence>
+          <PortfolioShell
+            onReplayIntro={handleReplayIntro}
+            introComplete={!showIntro}
+          />
+        </BrowserRouter>
+      </PortfolioCustomizationProvider>
+    </MotionConfig>
   );
 }

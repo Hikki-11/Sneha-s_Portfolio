@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import {
   ArrowDown,
   ArrowRight,
-  Download,
+  FileText,
   Github,
   Linkedin,
   Mail,
@@ -11,6 +11,7 @@ import {
 import { PROFILE } from '../data/portfolioData';
 import { PortraitFrame } from '../components/PortraitFrame';
 import { SocialPlaceholderLink } from '../components/SocialPlaceholderLink';
+import { ResumePreviewModal } from '../components/ResumePreviewModal';
 
 const MARQUEE_ITEMS = [
   'Software Development',
@@ -89,6 +90,8 @@ const GLOW_ICON_CLASS =
   'w-12 h-12 rounded-full bg-white/90 border border-zinc-300/90 text-zinc-800 shadow-[0_0_20px_rgba(113,113,122,0.32)] hover:shadow-[0_0_30px_rgba(63,63,70,0.52)] hover:border-zinc-500 hover:bg-zinc-100 hover:text-[#0A0A0A] hover:-translate-y-0.5 transition-all duration-300';
 
 export function HomePage({ onScrollToSection }: HomePageProps) {
+  const [resumeOpen, setResumeOpen] = useState(false);
+
   const scrollTo = (id: string) => {
     if (onScrollToSection) {
       onScrollToSection(id);
@@ -161,21 +164,24 @@ export function HomePage({ onScrollToSection }: HomePageProps) {
               <div className="flex flex-wrap items-center gap-4">
                 <button
                   type="button"
-                  onClick={() => scrollTo('projects')}
-                  className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#0A0A0A] text-white text-sm font-medium hover:bg-zinc-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  onClick={() => setResumeOpen(true)}
+                  className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-[18px] bg-[#1C1D21] text-white text-sm sm:text-[15px] font-medium hover:bg-[#0A0A0A] hover:-translate-y-0.5 active:scale-[0.98] shadow-[0_6px_18px_-6px_rgba(24,24,27,0.32)] hover:shadow-[0_12px_26px_-8px_rgba(24,24,27,0.42)] transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <span>View My Projects</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  <FileText className="w-4 h-4" aria-hidden="true" />
+                  <span>Download Resume</span>
                 </button>
 
-                <a
-                  href={PROFILE.resumePath}
-                  download={PROFILE.resumeFileName}
-                  className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full border border-zinc-300 bg-white/90 text-[#0A0A0A] text-sm font-medium hover:border-[#0A0A0A] hover:bg-white transition-colors whitespace-nowrap shrink-0"
+                <button
+                  type="button"
+                  onClick={() => scrollTo('projects')}
+                  className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-[18px] border border-zinc-200/90 bg-[#F7F8FA] text-[#0A0A0A] text-sm sm:text-[15px] font-medium hover:border-zinc-400 hover:bg-white hover:-translate-y-0.5 active:scale-[0.98] shadow-[0_4px_14px_-6px_rgba(24,24,27,0.1)] hover:shadow-[0_10px_22px_-8px_rgba(24,24,27,0.16)] transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <Download className="w-4 h-4" aria-hidden="true" />
-                  <span>Download Resume</span>
-                </a>
+                  <span>View Projects</span>
+                  <ArrowRight
+                    className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
+                </button>
               </div>
 
               {/* Icon-Only Social Logos with Gray Glow Effect + Scroll Cue */}
@@ -219,17 +225,19 @@ export function HomePage({ onScrollToSection }: HomePageProps) {
             </motion.div>
           </div>
 
-          {/* Right Portrait Column */}
+          {/* Right Portrait Column with smooth blur-to-sharp fade-up reveal */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.65, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ opacity: 0, y: 24, scale: 0.985, filter: 'blur(10px)' }}
+            whileInView={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+            viewport={{ once: true, amount: 'some' }}
+            transition={{ duration: 0.85, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-5 flex"
           >
             <PortraitFrame
               variant="editorial"
+              src={PROFILE.portraitUrl}
               className="w-full min-h-[340px] sm:min-h-[420px] lg:min-h-[450px] lg:max-h-[540px] lg:h-full shadow-[0_12px_36px_rgba(24,24,27,0.12)]"
-              allowUpload={true}
+              allowUpload={false}
             />
           </motion.div>
         </div>
@@ -249,6 +257,11 @@ export function HomePage({ onScrollToSection }: HomePageProps) {
           ))}
         </div>
       </div>
+      {/* Frosted Glass Resume Preview Modal */}
+      <ResumePreviewModal
+        open={resumeOpen}
+        onClose={() => setResumeOpen(false)}
+      />
     </section>
   );
 }

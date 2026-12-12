@@ -6,15 +6,18 @@ interface PortraitFrameProps {
   variant?: 'cinematic' | 'editorial';
   className?: string;
   allowUpload?: boolean;
+  src?: string | null;
 }
 
 export function PortraitFrame({
   variant = 'editorial',
   className = '',
   allowUpload = true,
+  src,
 }: PortraitFrameProps) {
   const { portraitSrc, setPortraitSrc } = usePortfolioCustomization();
   const inputRef = useRef<HTMLInputElement>(null);
+  const resolvedSrc = src !== undefined ? src : portraitSrc;
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -34,32 +37,45 @@ export function PortraitFrame({
     <div
       className={`relative overflow-hidden select-none group ${
         isCinematic
-          ? 'bg-[#080808]'
+          ? 'bg-[#050505]'
           : 'bg-[#111111] border border-zinc-200/80 rounded-2xl'
       } ${className}`}
     >
-      {portraitSrc ? (
+      {resolvedSrc ? (
         <>
           <img
-            src={portraitSrc}
+            src={resolvedSrc}
             alt="Portrait of Sneha R"
             referrerPolicy="no-referrer"
-            className={`w-full h-full object-cover object-center grayscale contrast-125 transition-transform duration-700 ease-out group-hover:scale-[1.03] ${
-              isCinematic ? 'brightness-90' : 'brightness-95'
+            loading="eager"
+            decoding="sync"
+            className={`w-full h-full object-cover object-[50%_14%] transition-transform duration-700 ease-out group-hover:scale-[1.03] ${
+              isCinematic
+                ? 'grayscale contrast-110 brightness-105'
+                : ''
             }`}
           />
           {isCinematic && (
             <>
-              {/* Seamless vignette blending portrait naturally into dark background */}
+              {/* Wide, generous studio lighting area with soft outer edge feather into #050505 */}
               <div
                 className="pointer-events-none absolute inset-0"
                 style={{
                   background:
-                    'radial-gradient(ellipse at 55% 42%, transparent 32%, rgba(5,5,5,0.75) 75%, #050505 100%)',
+                    'radial-gradient(ellipse 68% 64% at 48% 40%, rgba(255,255,255,0.06) 0%, transparent 72%)',
                 }}
               />
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#050505] via-[#050505]/70 to-transparent" />
-              <div className="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[#050505] to-transparent" />
+              <div
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    'radial-gradient(ellipse 78% 76% at 50% 44%, transparent 56%, rgba(5,5,5,0.42) 84%, #050505 100%)',
+                }}
+              />
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-[#050505]/70 to-transparent" />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#050505] via-[#050505]/45 to-transparent" />
+              <div className="pointer-events-none absolute inset-y-0 left-0 w-14 bg-gradient-to-r from-[#050505] to-transparent" />
+              <div className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[#050505]/75 to-transparent" />
             </>
           )}
         </>

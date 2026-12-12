@@ -21,13 +21,13 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
     if (phase === 'greeting') {
       const exitTimer = window.setTimeout(() => {
         setPhase('exit');
-      }, 1500);
+      }, 950);
       return () => window.clearTimeout(exitTimer);
     }
     if (phase === 'exit') {
       const doneTimer = window.setTimeout(() => {
         onComplete();
-      }, 650);
+      }, 520);
       return () => window.clearTimeout(doneTimer);
     }
   }, [phase, onComplete]);
@@ -63,23 +63,28 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
       initial={{ opacity: 1 }}
       animate={{
         opacity: phase === 'exit' ? 0 : 1,
-        y: phase === 'exit' ? -28 : 0,
+        y: phase === 'exit' ? -24 : 0,
       }}
-      transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.52, ease: [0.16, 1, 0.3, 1] }}
       className="fixed inset-0 z-50 bg-[#050505] text-[#FAFAFA] flex flex-col justify-between overflow-hidden cursor-pointer select-none"
     >
       {/* Film grain overlay */}
       <div className="pointer-events-none absolute inset-0 film-grain opacity-45" />
 
       {/* Subtle architectural corner markers */}
-      <div className="relative z-10 w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pt-6 sm:pt-8 flex items-center justify-between text-xs text-zinc-400">
+      <motion.div
+        initial={{ opacity: 0, y: -8 }}
+        animate={phase !== 'idle' ? { opacity: 0, y: -8 } : { opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+        className="relative z-10 w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pt-6 sm:pt-8 flex items-center justify-between text-xs text-zinc-400"
+      >
         <span className="font-mono tracking-wider text-zinc-300">
           {PROFILE.location}
         </span>
         <span className="font-mono tracking-wider text-zinc-400 hidden sm:inline">
           Portfolio Edition
         </span>
-      </div>
+      </motion.div>
 
       {/* Main split cinematic stage */}
       <div className="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 py-4 sm:py-6 flex items-center">
@@ -104,17 +109,17 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
 
             <div className="space-y-3 sm:space-y-4 max-w-xl pt-1 sm:pt-2">
               <motion.p
-                initial={{ opacity: 0, y: 14 }}
+                initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.35, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ delay: 0.42, duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
                 className="text-sm sm:text-base lg:text-lg font-medium tracking-[0.06em] text-zinc-100 leading-snug"
               >
                 {PROFILE.introTagline}
               </motion.p>
               <motion.p
-                initial={{ opacity: 0, y: 14 }}
+                initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ delay: 0.58, duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
                 className="text-sm sm:text-base text-zinc-400 font-light leading-relaxed max-w-lg"
               >
                 {PROFILE.introSupporting}
@@ -122,22 +127,27 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
             </div>
           </motion.div>
 
-          {/* Right column: Dramatic monochrome portrait blending into black background */}
+          {/* Right column: Dramatic monochrome portrait with smooth fade-up and blur-to-sharp reveal */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
+            initial={{ opacity: 0, y: 28, scale: 0.97, filter: 'blur(12px)' }}
             animate={
               phase !== 'idle'
-                ? { opacity: 0, scale: 1.06, filter: 'blur(6px)' }
-                : { opacity: 1, scale: 1, filter: 'blur(0px)' }
+                ? { opacity: 0, y: -12, scale: 1.03, filter: 'blur(6px)' }
+                : { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }
             }
-            transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+            transition={{
+              duration: phase !== 'idle' ? 0.5 : 0.95,
+              delay: phase !== 'idle' ? 0 : 0.22,
+              ease: [0.16, 1, 0.3, 1],
+            }}
             className="lg:col-span-5 flex items-center justify-center lg:justify-end"
           >
-            <div className="w-full max-w-[260px] sm:max-w-[320px] lg:max-w-[440px] aspect-[4/5]">
+            <div className="w-full max-w-[300px] sm:max-w-[380px] lg:max-w-[500px] aspect-[4/5]">
               <PortraitFrame
                 variant="cinematic"
+                src={PROFILE.portraitUrl}
                 className="w-full h-full"
-                allowUpload={true}
+                allowUpload={false}
               />
             </div>
           </motion.div>
@@ -170,8 +180,13 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
 
       {/* Bottom Interactive Prompt Bar */}
       <motion.div
+        initial={{ opacity: 0, y: 12 }}
         animate={phase !== 'idle' ? { opacity: 0, y: 12 } : { opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
+        transition={{
+          duration: phase !== 'idle' ? 0.35 : 0.6,
+          delay: phase !== 'idle' ? 0 : 0.7,
+          ease: [0.16, 1, 0.3, 1],
+        }}
         className="relative z-10 w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pb-6 sm:pb-9 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-white/10 pt-5"
       >
         <div className="text-xs text-zinc-400 tracking-wide text-center sm:text-left">

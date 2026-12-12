@@ -11,6 +11,7 @@ import {
 } from '../data/portfolioData';
 import { usePortfolioCustomization } from '../context/PortfolioMediaContext';
 import { PageTransition } from '../components/PageTransition';
+import { downloadVerifiedResumePdf } from '../utils/resumePdfGenerator';
 
 export function ResumePage() {
   const { phoneNumber } = usePortfolioCustomization();
@@ -50,14 +51,19 @@ export function ResumePage() {
               <span>Print / Save as PDF</span>
             </button>
 
-            <a
-              href={PROFILE.resumePath}
-              download={PROFILE.resumeFileName}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0A0A0A] text-white text-sm font-medium hover:bg-zinc-800 transition-colors whitespace-nowrap shrink-0"
+            <button
+              type="button"
+              onClick={() => {
+                void downloadVerifiedResumePdf(
+                  PROFILE.resumePath,
+                  'SNEHA_R_Resume.pdf'
+                );
+              }}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0A0A0A] text-white text-sm font-medium hover:bg-zinc-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Download className="w-4 h-4" aria-hidden="true" />
               <span>Download PDF</span>
-            </a>
+            </button>
           </div>
         </div>
 
@@ -83,7 +89,7 @@ export function ResumePage() {
                 >
                   {PROFILE.email}
                 </a>
-                {phoneNumber && phoneNumber !== PROFILE.phonePlaceholder && (
+                {phoneNumber && !phoneNumber.includes('[Add Phone Number]') && (
                   <>
                     <span className="mx-1.5 text-zinc-400">·</span>
                     <span className="tabular-nums">{phoneNumber}</span>
@@ -91,8 +97,31 @@ export function ResumePage() {
                 )}
               </p>
               <p className="text-zinc-500">
-                {PROFILE.githubUrl ? 'GitHub' : 'GitHub (Add Link)'} ·{' '}
-                {PROFILE.linkedinUrl ? 'LinkedIn' : 'LinkedIn (Add Link)'}
+                {PROFILE.githubUrl ? (
+                  <a
+                    href={PROFILE.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#0A0A0A] hover:underline"
+                  >
+                    github.com/sneha-cosmo
+                  </a>
+                ) : (
+                  'GitHub'
+                )}{' '}
+                ·{' '}
+                {PROFILE.linkedinUrl ? (
+                  <a
+                    href={PROFILE.linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#0A0A0A] hover:underline"
+                  >
+                    linkedin.com/in/sneha-r-tech
+                  </a>
+                ) : (
+                  'LinkedIn'
+                )}
               </p>
             </div>
           </header>
@@ -180,20 +209,20 @@ export function ResumePage() {
               ))}
 
               {/* Ongoing Builds Compact Row */}
-              <div className="pt-0.5 text-[12px] leading-[1.42]">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                  <span className="font-semibold text-[#0A0A0A]">
-                    Ongoing Builds —{' '}
-                    {ongoingProjects.map((p) => p.name).join(' & ')}
-                  </span>
-                  <span className="text-[11px] font-mono text-zinc-500">
-                    Python · ML · IoT · Gas &amp; Vibration Sensors · Embedded AI
-                  </span>
-                </div>
-                <p className="text-zinc-700 mt-0.5">
-                  Developing vibration-based industrial micro-failure predictive maintenance diagnostics (Micro Failure Whisperer) and high-sensitivity gas leakage detection with embedded AI anomaly alerting (Digital Smell).
-                </p>
-              </div>
+              {ongoingProjects.length > 0 &&
+                ongoingProjects.map((project) => (
+                  <div key={project.id} className="pt-0.5 text-[12px] leading-[1.42]">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                      <span className="font-semibold text-[#0A0A0A]">
+                        In Progress — {project.name}
+                      </span>
+                      <span className="text-[11px] font-mono text-zinc-500">
+                        {project.technologies.join(' · ')}
+                      </span>
+                    </div>
+                    <p className="text-zinc-700 mt-0.5">{project.summary}</p>
+                  </div>
+                ))}
             </div>
           </section>
 

@@ -28,14 +28,14 @@
   }
 }
 
-/* Subtle cool-gray architectural grid + atmospheric gray tonal wash */
+/* Smooth layered cool-gray atmospheric studio background (no grid lines) */
 .portfolio-gray-canvas {
-  background-color: #f1f2f5;
+  background-color: #eef0f4;
   background-image:
-    radial-gradient(ellipse 85% 55% at 50% 0%, rgba(255, 255, 255, 0.72) 0%, rgba(228, 230, 235, 0.45) 58%, rgba(212, 215, 222, 0.35) 100%),
-    linear-gradient(to right, rgba(24, 24, 27, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(24, 24, 27, 0.045) 1px, transparent 1px);
-  background-size: 100% 100%, 40px 40px, 40px 40px;
+    radial-gradient(ellipse 85% 55% at 50% 0%, rgba(255, 255, 255, 0.82) 0%, rgba(235, 238, 244, 0.4) 55%, transparent 100%),
+    radial-gradient(ellipse 65% 50% at 100% 100%, rgba(161, 161, 170, 0.18) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 45% at 0% 100%, rgba(255, 255, 255, 0.55) 0%, transparent 65%);
+  background-size: 100% 100%;
 }
 
 .tabular-nums {
@@ -84,10 +84,106 @@
   animation: subtle-ring 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
+/* 3D Stacked Frosted-Light Monochrome Glassmorphism Skills Section */
+.skills-3d-perspective {
+  perspective: 1450px;
+  perspective-origin: 50% 48%;
+}
+
+.skills-3d-deck {
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+@keyframes skills-deck-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+.skills-float-layer {
+  transform-style: preserve-3d;
+  animation: skills-deck-float 6.8s ease-in-out infinite;
+}
+
+@keyframes skills-particle-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translate3d(7px, -12px, 0) scale(1.2);
+    opacity: 0.6;
+  }
+}
+
+.skills-particle {
+  animation: skills-particle-drift var(--p-dur, 7s) ease-in-out infinite;
+  animation-delay: var(--p-delay, 0s);
+}
+
+.skills-glass-card {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  background: linear-gradient(
+    145deg,
+    rgba(246, 247, 250, 0.94) 0%,
+    rgba(235, 238, 244, 0.9) 58%,
+    rgba(225, 229, 236, 0.88) 100%
+  );
+  backdrop-filter: blur(18px) saturate(110%);
+  -webkit-backdrop-filter: blur(18px) saturate(110%);
+  border: 1px solid rgba(24, 24, 27, 0.16);
+  box-shadow:
+    0 20px 44px -16px rgba(24, 24, 27, 0.15),
+    0 0 24px -6px rgba(113, 113, 122, 0.16),
+    0 1px 0 0 rgba(255, 255, 255, 0.9) inset;
+  transition:
+    transform 680ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 540ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms ease,
+    box-shadow 340ms ease,
+    background 340ms ease;
+  will-change: transform, opacity;
+}
+
+.skills-glass-card[data-front="true"] {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(251, 252, 254, 0.97) 55%,
+    rgba(244, 246, 249, 0.96) 100%
+  );
+  border-color: rgba(24, 24, 27, 0.28);
+  box-shadow:
+    0 28px 64px -16px rgba(24, 24, 27, 0.2),
+    0 0 42px -8px rgba(113, 113, 122, 0.26),
+    0 1px 0 0 rgba(255, 255, 255, 1) inset;
+}
+
+.skills-glass-card:hover {
+  border-color: rgba(24, 24, 27, 0.34);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee,
-  .animate-subtle-ring {
-    animation: none;
+  .animate-subtle-ring,
+  .skills-float-layer,
+  .skills-particle {
+    animation: none !important;
+  }
+  .skills-3d-deck,
+  .skills-glass-card {
+    transition-duration: 0.01ms !important;
   }
   html {
     scroll-behavior: auto;

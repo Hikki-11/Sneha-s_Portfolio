@@ -3,12 +3,29 @@ import {
   FutureExperienceEntry,
   PROFILE,
 } from '../data/portfolioData';
+import {
+  deleteAllPdfsForCertFromDb,
+  deleteCertificatePdfFromDb,
+  loadAllCertificatePdfs,
+  renderPdfFirstPagePreview,
+  saveCertificatePdfToDb,
+  StoredCertificatePdf,
+} from '../utils/certificatePdfStore';
 
 interface PortfolioCustomizationContextValue {
   portraitSrc: string | null;
   setPortraitSrc: (src: string | null) => void;
   certificateImages: Record<string, string>;
   setCertificateImage: (certId: string, src: string | null) => void;
+  certificatePdfs: Record<string, StoredCertificatePdf[]>;
+  uploadingCertId: string | null;
+  uploadCertificatePdf: (
+    certId: string,
+    file: File,
+    replaceExisting?: boolean
+  ) => Promise<void>;
+  removeCertificatePdf: (certId: string, pdfId: string) => Promise<void>;
+  clearCertificatePdfs: (certId: string) => Promise<void>;
   phoneNumber: string;
   setPhoneNumber: (value: string) => void;
   futureExperience: FutureExperienceEntry[];
@@ -50,11 +67,18 @@ export function PortfolioCustomizationProvider({
     }
   });
 
+  const [certificatePdfs, setCertificatePdfs] = useState<
+    Record<string, StoredCertificatePdf[]>
+  >({});
+  const [uploadingCertId, setUploadingCertId] = useState<string | null>(null);
+
   const [phoneNumber, setPhoneNumberState] = useState<string>(() => {
     try {
-      return (
-        localStorage.getItem(STORAGE_KEYS.phone) || PROFILE.phonePlaceholder
-      );
+      const saved = localStorage.getItem(STORAGE_KEYS.phone);
+      if (!saved || saved.includes('[Add Phone Number]')) {
+        return PROFILE.phonePlaceholder;
+      }
+      return saved;
     } catch {
       return PROFILE.phonePlaceholder;
     }
@@ -70,6 +94,18 @@ export function PortfolioCustomizationProvider({
       return [];
     }
   });
+
+  useEffect(() => {
+    let active = true;
+    loadAllCertificatePdfs().then((loaded) => {
+      if (active) {
+        setCertificatePdfs(loaded);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const setPortraitSrc = (src: string | null) => {
     setPortraitSrcState(src);
@@ -97,6 +133,66 @@ export function PortfolioCustomizationProvider({
       } catch {
         // Ignore storage quota errors
       }
+      return next;
+    });
+  };
+
+  const uploadCertificatePdf = async (
+    certId: string,
+    file: File,
+    replaceExisting = true
+  ) => {
+    setUploadingCertId(certId);
+    try {
+      const { previewDataUrl, pageCount } =
+        await renderPdfFirstPagePreview(file);
+      const record: StoredCertificatePdf = {
+        id: `${certId}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        certId,
+        fileName: file.name,
+        mimeType: file.type || 'application/pdf',
+        size: file.size,
+        pageCount,
+        previewDataUrl,
+        pdfBlob: file,
+        uploadedAt: Date.now(),
+      };
+
+      if (replaceExisting) {
+        await deleteAllPdfsForCertFromDb(certId);
+      }
+      await saveCertificatePdfToDb(record);
+
+      setCertificatePdfs((prev) => ({
+        ...prev,
+        [certId]: replaceExisting
+          ? [record]
+          : [...(prev[certId] || []), record],
+      }));
+    } finally {
+      setUploadingCertId(null);
+    }
+  };
+
+  const removeCertificatePdf = async (certId: string, pdfId: string) => {
+    await deleteCertificatePdfFromDb(pdfId);
+    setCertificatePdfs((prev) => {
+      const remaining = (prev[certId] || []).filter((item) => item.id !== pdfId);
+      const next = { ...prev };
+      if (remaining.length > 0) {
+        next[certId] = remaining;
+      } else {
+        delete next[certId];
+      }
+      return next;
+    });
+  };
+
+  const clearCertificatePdfs = async (certId: string) => {
+    await deleteAllPdfsForCertFromDb(certId);
+    setCertificatePdfs((prev) => {
+      const next = { ...prev };
+      delete next[certId];
       return next;
     });
   };
@@ -151,6 +247,11 @@ export function PortfolioCustomizationProvider({
         setPortraitSrc,
         certificateImages,
         setCertificateImage,
+        certificatePdfs,
+        uploadingCertId,
+        uploadCertificatePdf,
+        removeCertificatePdf,
+        clearCertificatePdfs,
         phoneNumber,
         setPhoneNumber,
         futureExperience,

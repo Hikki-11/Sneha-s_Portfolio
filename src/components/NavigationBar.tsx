@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import {
   NAVIGATION_ITEMS,
@@ -19,6 +19,12 @@ export function NavigationBar({
 }: NavigationBarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 260,
+    damping: 32,
+    restDelta: 0.001,
+  });
 
   useEffect(() => {
     setMobileOpen(false);
@@ -35,16 +41,20 @@ export function NavigationBar({
   return (
     <header className="no-print sticky top-0 z-40 w-full bg-[#F1F2F5]/85 backdrop-blur-md border-b border-zinc-300/60">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-4">
-        {/* Brand Wordmark */}
+        {/* Brand Wordmark with subtle hover underline */}
         <button
           type="button"
           onClick={() => handleSectionClick('home')}
-          className="text-base sm:text-lg font-semibold tracking-tight text-[#0A0A0A] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black rounded-sm cursor-pointer"
+          className="group relative text-base sm:text-lg font-semibold tracking-tight text-[#0A0A0A] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black rounded-sm cursor-pointer py-0.5"
         >
-          {PROFILE.name}
+          <span>{PROFILE.name}</span>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute left-0 right-0 bottom-0 h-[1.5px] bg-[#0A0A0A] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
+          />
         </button>
 
-        {/* Desktop Pill-Shaped Navigation Bar with crisp black slider & white active text */}
+        {/* Desktop Pill-Shaped Navigation Bar with crisp black slider & hover underline */}
         <nav
           aria-label="Main navigation"
           className="hidden lg:flex relative isolate items-center p-1.5 rounded-full bg-zinc-100 border border-zinc-200/90 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
@@ -61,7 +71,7 @@ export function NavigationBar({
                 type="button"
                 onClick={() => handleSectionClick(item.sectionId)}
                 aria-current={active ? 'location' : undefined}
-                className={`relative z-10 px-4 py-2 rounded-full text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
+                className={`group relative z-10 px-4 py-2 rounded-full text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
                   active
                     ? 'text-white'
                     : 'text-zinc-600 hover:text-[#0A0A0A]'
@@ -79,7 +89,15 @@ export function NavigationBar({
                     className="absolute inset-0 rounded-full bg-[#0A0A0A] z-0"
                   />
                 )}
-                <span className="relative z-10">{item.label}</span>
+                <span className="relative z-10 inline-block">
+                  {item.label}
+                  {!active && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-0 right-0 -bottom-0.5 h-[1.5px] bg-[#0A0A0A] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
+                    />
+                  )}
+                </span>
               </button>
             );
           })}
@@ -163,6 +181,12 @@ export function NavigationBar({
           </motion.nav>
         )}
       </AnimatePresence>
+      {/* Minimal Scroll Progress Indicator */}
+      <motion.div
+        aria-hidden="true"
+        style={{ scaleX: smoothProgress }}
+        className="pointer-events-none absolute left-0 right-0 bottom-0 h-[2px] bg-[#0A0A0A]/85 origin-left"
+      />
     </header>
   );
 }
